@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2027</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@300;400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+    <!-- Tone.js for serene festive background music -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <style>
+        /* Base styles for full-screen night sky */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #1e1338 0%, #0d081e 55%, #04030a 100%);
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Canvas occupies entire background */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Custom font classes */
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .font-script { font-family: 'Great Vibes', cursive; }
+
+        /* Shimmering Gold Gradient Text */
+        .gold-text {
+            background: linear-gradient(
+                to right,
+                #bf953f,
+                #fcf6ba,
+                #b38728,
+                #fbf5b7,
+                #aa771c
+            );
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shine 4s linear infinite;
+            text-shadow: 0 0 30px rgba(252, 246, 186, 0.25);
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        /* Subtle glow pulse for the year */
+        .year-glow {
+            animation: pulseGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            from { filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.4)); }
+            to { filter: drop-shadow(0 0 35px rgba(251, 191, 36, 0.85)); }
+        }
+
+        /* Floating glassmorphism card */
+        .glass-card {
+            background: rgba(15, 10, 35, 0.32);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.12);
+        }
+
+        /* Twinkling background stars */
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Floating animation for the main card */
+        .float-anim {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center relative">
+
+    <!-- Background Stars Container -->
+    <div id="stars-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Fireworks & Crackers Canvas -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- Main UI Content Overlay -->
+    <main class="relative z-10 w-full max-w-2xl px-4 sm:px-6 text-center pointer-events-none">
+        
+        <div class="glass-card rounded-3xl p-8 sm:p-12 float-anim pointer-events-auto">
+            <!-- Top Subtitle -->
+            <p class="font-script text-3xl sm:text-5xl text-amber-200 mb-2 tracking-wide drop-shadow-md">
+                Cheers to a New Beginning
+            </p>
+
+            <!-- Main Heading -->
+            <h1 class="font-cinzel text-3xl sm:text-5xl md:text-6xl font-bold text-white tracking-widest uppercase mb-1">
+                Happy New Year
+            </h1>
+
+            <!-- Glowing Year Display -->
+            <div class="year-glow my-2 sm:my-4">
+                <span class="font-cinzel text-7xl sm:text-9xl font-extrabold gold-text tracking-wider">
+                    2027
+                </span>
+            </div>
+
+            <!-- Decorative Divider -->
+            <div class="flex items-center justify-center gap-4 my-5">
+                <div class="h-px w-16 sm:w-24 bg-gradient-to-r from-transparent to-amber-400/60"></div>
+                <svg class="w-6 h-6 text-amber-300 animate-spin" style="animation-duration: 12s;" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+                </svg>
+                <div class="h-px w-16 sm:w-24 bg-gradient-to-l from-transparent to-amber-400/60"></div>
+            </div>
+
+            <!-- Heartfelt Wish Message -->
+            <p id="wish-text" class="text-amber-50/90 text-sm sm:text-lg font-light leading-relaxed max-w-lg mx-auto">
+                May 2027 bring you endless joy, sparkling moments, good health, and boundless success. Let every dream take flight like fireworks in the night sky!
+            </p>
+
+            <!-- Sender Signature -->
+            <p class="mt-6 font-script text-2xl sm:text-3xl text-amber-300 tracking-wide drop-shadow-md">
+                Wishes from <span class="font-cinzel font-bold uppercase tracking-widest gold-text text-xl sm:text-2xl ml-1">VIGNESH</span>
+            </p>
+        </div>
+
+    </main>
+
+    <script>
+        // --- 0. Rich Festive New Year Audio & Firework Sound FX (Tone.js) ---
+        let musicStarted = false;
+        let burstSynth, crackleSynth;
+
+        function startFestiveMusic() {
+            if (musicStarted || typeof Tone === 'undefined') return;
+            musicStarted = true;
+            Tone.start().then(() => {
+                // Master Reverb for spacious night-sky feel
+                const reverb = new Tone.Reverb({ decay: 5.5, wet: 0.6 }).toDestination();
+
+                // 1. Warm Ambient Pad Chords
+                const padSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 1.8, decay: 1.5, sustain: 0.6, release: 4.5 }
+                }).connect(reverb);
+                padSynth.volume.value = -16;
+
+                // 2. Sparkling Celesta / Chime Arpeggio Melody
+                const chimeSynth = new Tone.PolySynth(Tone.FMSynth, {
+                    harmonicity: 3,
+                    modulationIndex: 10,
+                    envelope: { attack: 0.01, decay: 0.8, sustain: 0.05, release: 1.5 }
+                }).connect(reverb);
+                chimeSynth.volume.value = -18;
+
+                // 3. Firework Boom (Sub-bass thump)
+                burstSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.08,
+                    octaves: 3,
+                    envelope: { attack: 0.001, decay: 0.45, sustain: 0.01, release: 0.4 }
+                }).connect(reverb);
+                burstSynth.volume.value = -12;
+
+                // 4. Firework Crackle (Filtered noise burst)
+                const crackleFilter = new Tone.Filter(1800, 'bandpass').connect(reverb);
+                crackleSynth = new Tone.NoiseSynth({
+                    noise: { type: 'white' },
+                    envelope: { attack: 0.005, decay: 0.35, sustain: 0, release: 0.2 }
+                }).connect(crackleFilter);
+                crackleSynth.volume.value = -22;
+
+                // Uplifting Festive Chord Progression
+                const chords = [
+                    ['C4', 'E4', 'G4', 'B4'],
+                    ['A3', 'C4', 'E4', 'G4'],
+                    ['F3', 'A3', 'C4', 'E4'],
+                    ['G3', 'B3', 'D4', 'F#4']
+                ];
+                const melody = [
+                    ['G5', 'C6', 'E6', 'G6'],
+                    ['E5', 'A5', 'C6', 'E6'],
+                    ['F5', 'A5', 'C6', 'F6'],
+                    ['G5', 'B5', 'D6', 'G6']
+                ];
+
+                let step = 0;
+                const chordLoop = new Tone.Loop(time => {
+                    padSynth.triggerAttackRelease(chords[step % chords.length], '2m', time);
+                    step++;
+                }, '2m');
+
+                let noteStep = 0;
+                const melodyLoop = new Tone.Loop(time => {
+                    const currentBar = melody[Math.floor(noteStep / 4) % melody.length];
+                    const note = currentBar[noteStep % 4];
+                    if (Math.random() > 0.2) {
+                        chimeSynth.triggerAttackRelease(note, '8n', time);
+                    }
+                    noteStep++;
+                }, '4n');
+
+                Tone.Transport.bpm.value = 68;
+                chordLoop.start(0);
+                melodyLoop.start(0);
+                Tone.Transport.start();
+            }).catch(() => {});
+        }
+
+        // Play synchronized boom and crackle when a firework bursts
+        function playFireworkSound() {
+            if (!musicStarted || !burstSynth || !crackleSynth) return;
+            try {
+                burstSynth.triggerAttackRelease('C1', '8n');
+                crackleSynth.triggerAttackRelease('8n', '+0.04');
+            } catch (e) {}
+        }
+
+        // --- 1. Create Twinkling Stars Background ---
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            const starCount = 120;
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2.5 + 0.5;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(star);
+            }
+        }
+        createStars();
+
+        // --- 2. Fireworks & Crackers Physics Engine ---
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let fireworks = [];
+        let particles = [];
+        let autoLaunch = true;
+        let autoLaunchTimer = 0;
+
+        // Resize canvas responsively
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Helper functions
+        const random = (min, max) => Math.random() * (max - min) + min;
+        const calculateDistance = (p1x, p1y, p2x, p2y) => {
+            return Math.sqrt(Math.pow(p1x - p2x, 2) + Math.pow(p1y - p2y, 2));
+        };
+
+        // Vibrant festive color palettes
+        const palettes = [
+            [45, 50, 35],       // Royal Gold
+            [330, 340, 350],    // Rose Pink
+            [180, 195, 210],    // Electric Cyan
+            [120, 145, 160],    // Emerald Spark
+            [270, 285, 300],    // Cosmic Violet
+            [10, 25, 45]        // Fiery Sunset
+        ];
+
+        // Firework Rocket Class (travels upward to target)
+        class Firework {
+            constructor(sx, sy, tx, ty) {
+                this.x = sx;
+                this.y = sy;
+                this.sx = sx;
+                this.sy = sy;
+                this.tx = tx;
+                this.ty = ty;
+                this.distanceToTarget = calculateDistance(sx, sy, tx, ty);
+                this.distanceTraveled = 0;
+                this.coordinates = [];
+                this.coordinateCount = 3;
+                while (this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = Math.atan2(ty - sy, tx - sx);
+                this.speed = 3;
+                this.acceleration = 1.045;
+                this.brightness = random(60, 80);
+                
+                // Select a random festive palette
+                const palette = palettes[Math.floor(random(0, palettes.length))];
+                this.hue = palette[Math.floor(random(0, palette.length))];
+            }
+
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+
+                this.speed *= this.acceleration;
+                const vx = Math.cos(this.angle) * this.speed;
+                const vy = Math.sin(this.angle) * this.speed;
+                this.distanceTraveled = calculateDistance(this.sx, this.sy, this.x + vx, this.y + vy);
+
+                if (this.distanceTraveled >= this.distanceToTarget) {
+                    // Burst into crackers/sparks!
+                    createParticles(this.tx, this.ty, this.hue);
+                    fireworks.splice(index, 1);
+                } else {
+                    this.x += vx;
+                    this.y += vy;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = `hsl(${this.hue}, 100%, ${this.brightness}%)`;
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+            }
+        }
+
+        // Explosion Particle / Cracker Spark Class
+        class Particle {
+            constructor(x, y, hue, isGoldGlitter = false) {
+                this.x = x;
+                this.y = y;
+                this.coordinates = [];
+                this.coordinateCount = isGoldGlitter ? 3 : 6;
+                while (this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = random(0, Math.PI * 2);
+                this.speed = isGoldGlitter ? random(1, 5) : random(2, 11);
+                this.friction = 0.95;
+                this.gravity = isGoldGlitter ? 0.65 : 0.9;
+                this.hue = isGoldGlitter ? random(40, 52) : random(hue - 20, hue + 20);
+                this.brightness = random(55, 85);
+                this.alpha = 1;
+                this.decay = random(0.012, 0.028);
+                this.flicker = isGoldGlitter || Math.random() > 0.6;
+            }
+
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+                this.speed *= this.friction;
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed + this.gravity;
+                this.alpha -= this.decay;
+
+                if (this.alpha <= this.decay) {
+                    particles.splice(index, 1);
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                const currentAlpha = this.flicker ? (Math.random() > 0.3 ? this.alpha : this.alpha * 0.2) : this.alpha;
+                ctx.strokeStyle = `hsla(${this.hue}, 100%, ${this.brightness}%, ${currentAlpha})`;
+                ctx.lineWidth = this.flicker ? 2.2 : 1.8;
+                ctx.stroke();
+            }
+        }
+
+        // Create Burst of Crackers
+        function createParticles(x, y, hue) {
+            playFireworkSound();
+            const count = Math.floor(random(65, 110));
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, hue, false));
+            }
+            // Add inner golden glitter crackle
+            const glitterCount = Math.floor(random(20, 35));
+            for (let i = 0; i < glitterCount; i++) {
+                particles.push(new Particle(x, y, hue, true));
+            }
+        }
+
+        // Launch a Grand Finale Burst
+        function launchFinale() {
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    const startX = random(width * 0.2, width * 0.8);
+                    const targetX = random(width * 0.1, width * 0.9);
+                    const targetY = random(height * 0.12, height * 0.45);
+                    fireworks.push(new Firework(startX, height, targetX, targetY));
+                }, i * 180);
+            }
+        }
+
+        // Main Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Create trailing fade effect on canvas
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalCompositeOperation = 'lighter';
+
+            // Update & draw fireworks
+            let i = fireworks.length;
+            while (i--) {
+                fireworks[i].draw();
+                fireworks[i].update(i);
+            }
+
+            // Update & draw particles
+            let j = particles.length;
+            while (j--) {
+                particles[j].draw();
+                particles[j].update(j);
+            }
+
+            // Automatic fireworks launcher
+            if (autoLaunch) {
+                autoLaunchTimer++;
+                if (autoLaunchTimer >= 32) {
+                    const sx = random(width * 0.15, width * 0.85);
+                    const tx = random(width * 0.1, width * 0.9);
+                    const ty = random(height * 0.1, height * 0.48);
+                    fireworks.push(new Firework(sx, height, tx, ty));
+                    autoLaunchTimer = random(-15, 10);
+                }
+            }
+        }
+
+        // --- 3. Interactive Event Listeners ---
+        
+        // Click or tap anywhere on canvas to launch cracker there
+        function triggerAtPosition(clientX, clientY) {
+            startFestiveMusic();
+            const startX = random(width * 0.3, width * 0.7);
+            fireworks.push(new Firework(startX, height, clientX, clientY));
+        }
+
+        // Universal mobile/desktop audio unlock on the very first touch/click anywhere (including the wish card)
+        function unlockAudioOnce() {
+            if (!musicStarted) {
+                startFestiveMusic();
+            } else if (typeof Tone !== 'undefined' && Tone.context && Tone.context.state === 'suspended') {
+                Tone.context.resume().catch(() => {});
+            }
+            ['touchstart', 'touchend', 'pointerdown', 'click'].forEach((evt) => {
+                document.removeEventListener(evt, unlockAudioOnce);
+            });
+        }
+        ['touchstart', 'touchend', 'pointerdown', 'click'].forEach((evt) => {
+            document.addEventListener(evt, unlockAudioOnce, { passive: true, once: true });
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            triggerAtPosition(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            triggerAtPosition(touch.clientX, touch.clientY);
+        }, { passive: true });
+
+        // Start animation when window loads and attempt auto-start audio
+        window.onload = function () {
+            animate();
+            // Attempt automatic playback immediately (works on permissive browsers)
+            startFestiveMusic();
+            // Trigger initial welcome salvo
+            setTimeout(launchFinale, 400);
+        };
+    </script>
+</body>
+</html>
